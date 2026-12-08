@@ -1,0 +1,24 @@
+# Remote state in OCI Object Storage (Always Free includes 20 GB).
+# 1. Create a bucket named "opspilot-tfstate" in the console.
+# 2. Profile → Customer secret keys → Generate. Export them before `terraform init`:
+#      export AWS_ACCESS_KEY_ID=<access key>  AWS_SECRET_ACCESS_KEY=<secret>
+# 3. Replace <namespace> (Tenancy details → Object storage namespace) and the region,
+#    then copy this file to backend.tf (git-ignored) and run `terraform init -migrate-state`.
+terraform {
+  backend "s3" {
+    bucket = "opspilot-tfstate"
+    key    = "oci/terraform.tfstate"
+    region = "ap-mumbai-1"
+
+    endpoints = {
+      s3 = "https://<namespace>.compat.objectstorage.ap-mumbai-1.oraclecloud.com"
+    }
+
+    skip_region_validation      = true
+    skip_credentials_validation = true
+    skip_requesting_account_id  = true
+    skip_metadata_api_check     = true
+    skip_s3_checksum            = true
+    use_path_style              = true
+  }
+}

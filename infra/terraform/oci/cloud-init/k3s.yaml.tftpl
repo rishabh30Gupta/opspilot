@@ -1,0 +1,23 @@
+#cloud-config
+# Installs k3s on first boot. Rendered by Terraform (templatefile).
+package_update: true
+packages:
+  - curl
+  - iptables-persistent
+
+runcmd:
+  # OCI Ubuntu images ship with iptables REJECT rules that block everything except SSH.
+  # Open the k3s API and web ports (the OCI security list still limits who can reach them).
+  - iptables -I INPUT 6 -p tcp --dport 6443 -j ACCEPT
+  - iptables -I INPUT 6 -p tcp --dport 80 -j ACCEPT
+  - iptables -I INPUT 6 -p tcp --dport 443 -j ACCEPT
+  - iptables -I INPUT 6 -p tcp --dport 10250 -s 10.10.0.0/16 -j ACCEPT
+  - netfilter-persistent save
+  # Add the public IP to the API certificate so kubectl works from your laptop.
+  - PUBLIC_IP=$(curl -fsS https://ifconfig.me || curl -fsS https://api.ipify.org)
+  - >-
+    curl -sfL https://get.k3s.io |
+    INSTALL_K3S_VERSION="${k3s_version}"
+    INSTALL_K3S_EXEC="server --tls-san $PUBLIC_IP --write-kubeconfig-mode 0640"
+    sh -
+  - echo "k3s install finished" > /var/log/opspilot-k3s.done

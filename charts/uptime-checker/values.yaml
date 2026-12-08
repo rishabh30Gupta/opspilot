@@ -1,0 +1,56 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/rishabh30gupta/opspilot-uptime-checker
+  tag: ""            # defaults to .Chart.AppVersion
+  pullPolicy: IfNotPresent
+
+# Probed every CHECK_INTERVAL_SECONDS
+targets:
+  - https://example.com
+  - https://github.com
+
+checkIntervalSeconds: 30
+checkTimeoutSeconds: 5
+
+# Fraction of /status requests that fail on purpose. Keep 0 except for canary demos.
+errorRate: 0
+
+service:
+  type: ClusterIP
+  port: 80
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 192Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+# Creates a ServiceMonitor for kube-prometheus-stack (Phase 3)
+serviceMonitor:
+  enabled: false
+  interval: 30s
+  labels:
+    release: kube-prometheus-stack
+
+ingress:
+  enabled: false
+  className: traefik
+  host: uptime.example.com
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1

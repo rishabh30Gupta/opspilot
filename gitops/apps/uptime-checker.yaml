@@ -1,0 +1,27 @@
+# Watched by the opspilot-root app. Deploys the Helm chart from this repo
+# with the environment values in gitops/values/. CI updates the image tag there.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: uptime-checker
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/rishabh30Gupta/opspilot.git
+    targetRevision: main
+    path: charts/uptime-checker
+    helm:
+      valueFiles:
+        - ../../gitops/values/uptime-checker.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: opspilot
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

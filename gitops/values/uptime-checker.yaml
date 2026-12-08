@@ -1,0 +1,18 @@
+# Environment values for the local cluster. CI rewrites the tag line on every push to main.
+image:
+  repository: ghcr.io/rishabh30gupta/opspilot-uptime-checker
+  tag: "latest"
+  pullPolicy: Always
+
+targets:
+  - https://example.com
+  - https://github.com
+  - https://www.google.com
+
+serviceMonitor:
+  enabled: true
+
+ingress:
+  enabled: true
+  className: traefik
+  host: uptime.localhost
