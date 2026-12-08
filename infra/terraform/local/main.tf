@@ -1,5 +1,7 @@
 locals {
-  namespaces = ["argocd", "monitoring", "opspilot"]
+  # Platform namespaces only. App namespaces (e.g. "opspilot") are created by
+  # ArgoCD (CreateNamespace=true), so Terraform and ArgoCD never race for them.
+  namespaces = ["argocd", "monitoring"]
   hosts = {
     argocd  = "argocd.${var.base_domain}"
     grafana = "grafana.${var.base_domain}"
