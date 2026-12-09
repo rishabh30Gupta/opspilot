@@ -1,0 +1,24 @@
+# Environment values for the local cluster. CI in the Hirescope repo rewrites the tag line
+# after each build on its main branch. api and web share the tag.
+image:
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+# While the GHCR packages are private, create a pull secret named ghcr and uncomment:
+# imagePullSecrets:
+#   - name: ghcr
+
+api:
+  replicas: 2
+  corsOrigins: "http://hirescope.localhost:8081"
+
+web:
+  replicas: 2
+
+ingress:
+  enabled: true
+  className: traefik
+  host: hirescope.localhost       # http://hirescope.localhost:8081
+
+serviceMonitor:
+  enabled: true

@@ -1,0 +1,44 @@
+# Hirescope (github.com/rishabh30Gupta/hirescope). Three sources:
+#   1. the Helm chart, from the Hirescope repo (deploy/helm/hirescope)
+#   2. this repo, for the environment values (CI in the Hirescope repo commits the image tag there)
+#   3. gitops/hirescope/, for the SealedSecret made by scripts/seal-hirescope-secrets.sh
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hirescope
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/rishabh30Gupta/hirescope.git
+      targetRevision: main
+      path: deploy/helm/hirescope
+      helm:
+        valueFiles:
+          - $opspilot/gitops/values/hirescope.yaml
+    - repoURL: https://github.com/rishabh30Gupta/opspilot.git
+      targetRevision: main
+      ref: opspilot
+    - repoURL: https://github.com/rishabh30Gupta/opspilot.git
+      targetRevision: main
+      path: gitops/hirescope
+      directory:
+        exclude: "*.md"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: hirescope
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true   # the SealedSecret CRD may not exist on the very first sync
+    retry:
+      limit: 10
+      backoff:
+        duration: 15s
+        factor: 2
+        maxDuration: 5m
