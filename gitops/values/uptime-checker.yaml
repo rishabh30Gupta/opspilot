@@ -1,7 +1,7 @@
 # Environment values for the local cluster. CI rewrites the tag line on every push to main.
 image:
   repository: ghcr.io/rishabh30gupta/opspilot-uptime-checker
-  tag: "sha-e9defe5321796c48df153d5fae4e5ace8dc53cba"
+  tag: "sha-ad81bf6e7b8077f463c51151cbf1056aad40813c"
   pullPolicy: IfNotPresent
 
 targets:
