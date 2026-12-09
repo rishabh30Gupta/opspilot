@@ -1,7 +1,7 @@
 # Environment values for the local cluster. CI in the Hirescope repo rewrites the tag line
 # after each build on its main branch. api and web share the tag.
 image:
-  tag: "sha-6a219f9db31ed3b69cc2393f2805613c9a920ca4"
+  tag: "sha-c63636c1dec9ccf2dc068144d89676a2d2457c6b"
   pullPolicy: IfNotPresent
 
 # While the GHCR packages are private, create a pull secret named ghcr and uncomment:
